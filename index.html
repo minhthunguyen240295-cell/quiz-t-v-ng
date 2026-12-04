@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Từ Vựng - Ôn Tập</title>
+  <style>
+    :root {
+      --bg: #0f1221;
+      --surface: #181c32;
+      --surface-2: #222744;
+      --border: #323961;
+      --text: #f3f5ff;
+      --muted: #9aa3c7;
+      --accent: #f5b727;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --badge-bg: #3b2f16;
+      --badge-text: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 44px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .grade-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .lesson-subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 3px;
+    }
+
+    .btn-exit {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-exit:hover {
+      border-color: var(--accent);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .meta-row strong {
+      color: var(--text);
+    }
+
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 0 #0b0e1a;
+    }
+
+    .lesson-badge {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 5px 11px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .definition-text {
+      font-size: 1.22rem;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .prompt-hint {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 16px;
+      color: var(--text);
+      font-size: 1.08rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-key {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .option-btn.correct .option-key {
+      background: var(--success);
+      color: #071b0e;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      opacity: 0.85;
+    }
+
+    .option-btn.wrong .option-key {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .retry-banner {
+      margin-top: 14px;
+      background: var(--danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .explanation-box {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+
+    .exp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .exp-status {
+      color: var(--success);
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .exp-word {
+      background: var(--success-bg);
+      color: #86efac;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .exp-row {
+      margin-top: 8px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    .exp-label {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .exp-example-vi {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+
+    .footer-action {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    .btn-next {
+      background: var(--accent);
+      color: #161204;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-next:hover {
+      filter: brightness(1.05);
+    }
+
+    .shortcut-note {
+      margin-top: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .menu-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+    }
+
+    .menu-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .menu-desc {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .choice-btn {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 14px;
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .choice-btn:hover,
+    .choice-btn.active {
+      border-color: var(--accent);
+      background: rgba(245, 183, 39, 0.12);
+    }
+
+    .lesson-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .lesson-pick-btn {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .lesson-pick-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .pill-count {
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="menuScreen">
+      <div class="menu-card">
+        <div class="menu-title">Ôn Tập Từ Vựng</div>
+        <div class="menu-desc">Chọn khối của bạn để bắt đầu làm bài trắc nghiệm (2 lựa chọn A / B).</div>
+
+        <div class="choice-grid">
+          <button type="button" class="choice-btn" id="pickGrade7" onclick="selectGrade('Khối 7')">Khối 7</button>
+          <button type="button" class="choice-btn" id="pickGrade9" onclick="selectGrade('Lớp 9')">Lớp 9</button>
+        </div>
+
+        <div id="lessonSection" class="hidden">
+          <div style="margin-top: 20px; font-weight: 700; font-size: 0.98rem;">Chọn phạm vi ôn tập:</div>
+          <div id="lessonButtons" class="lesson-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="quizScreen" class="hidden">
+      <div class="topbar">
+        <div>
+          <div class="grade-title" id="displayGrade">Khối 7</div>
+          <div class="lesson-subtitle" id="displayScope">Tất cả các bài</div>
+        </div>
+        <button type="button" class="btn-exit" onclick="exitToMenu()">× Thoát</button>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="meta-row">
+        <span id="questionCounter">Câu 1 / 30</span>
+        <span>Đúng ngay lần đầu: <strong id="firstTryScore">0</strong></span>
+      </div>
+
+      <div class="question-card">
+        <div class="lesson-badge" id="cardLesson">Lesson 1</div>
+        <div class="definition-text" id="cardDefinition"></div>
+        <div class="prompt-hint">Từ nào có định nghĩa trên?</div>
+      </div>
+
+      <div class="options-list">
+        <button type="button" class="option-btn" id="optA" onclick="chooseOption('A')">
+          <span class="option-key">A</span>
+          <span id="textA"></span>
+        </button>
+        <button type="button" class="option-btn" id="optB" onclick="chooseOption('B')">
+          <span class="option-key">B</span>
+          <span id="textB"></span>
+        </button>
+      </div>
+
+      <div id="retryBanner" class="retry-banner hidden">
+        Chưa chính xác! Hãy chọn lại đáp án còn lại nhé.
+      </div>
+
+      <div id="explanationBox" class="explanation-box hidden">
+        <div class="exp-header">
+          <span class="exp-status" id="expStatus">Chính xác!</span>
+          <span class="exp-word" id="expWord"></span>
+        </div>
+        <div class="exp-row">
+          <span class="exp-label">Giải thích:</span>
+          <span id="expExplanation"></span>
+        </div>
+        <div class="exp-row">
+          <span class="exp-label">Ví dụ:</span>
+          <span id="expExampleEn"></span>
+          <div class="exp-example-vi" id="expExampleVi"></div>
+        </div>
+      </div>
+
+      <div class="footer-action">
+        <button type="button" class="btn-next hidden" id="nextBtn" onclick="nextQuestion()">Câu tiếp →</button>
+      </div>
+
+      <div class="shortcut-note">Mẹo: bấm phím A hoặc B để chọn, Enter để qua câu tiếp.</div>
+    </div>
+
+    <div id="resultScreen" class="hidden">
+      <div class="menu-card">
+        <div class="menu-title">Hoàn thành bài ôn tập!</div>
+        <div class="menu-desc" id="resultSubtitle"></div>
+        <p style="font-size: 1.05rem; margin-bottom: 18px;">
+          Đúng ngay lần đầu: <strong id="finalFirstTry" style="color: var(--accent);">0</strong> / <strong id="finalTotal">0</strong>
+        </p>
+        <div class="choice-grid">
+          <button type="button" class="choice-btn active" onclick="restartCurrentQuiz()">Làm lại bài này</button>
+          <button type="button" class="choice-btn" onclick="exitToMenu()">Chọn khối / bài khác</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const VOCAB_DATA = {
+      "Khối 7": [
+        {
+          lesson: "Lesson 1",
+          word: "media",
+          def: "the ways in which information is communicated",
+          explain: "Danh từ chỉ các phương tiện hoặc kênh truyền thông (báo chí, truyền hình, mạng xã hội...) dùng để truyền tải thông tin.",
+          exampleEn: "Social media helps students share study tips quickly.",
+          exampleVi: "Mạng xã hội giúp học sinh chia sẻ mẹo học tập nhanh chóng."
+        },
+        {
+          lesson: "Lesson 1",
+          word: "personal",
+          def: "belonging to a single or particular person",
+          explain: "Tính từ chỉ điều thuộc về riêng một cá nhân hay một người cụ thể.",
+          exampleEn: "Please do not share your personal password with anyone.",
+          exampleVi: "Vui lòng không chia sẻ mật khẩu cá nhân của bạn cho bất kỳ ai."
+        },
+        {
+          lesson: "Lesson 1",
+          word: "product",
+          def: "item that is made to be sold",
+          explain: "Danh từ chỉ sản phẩm hoặc món hàng được tạo ra để bán trên thị trường.",
+          exampleEn: "The company tested the new product before selling it in stores.",
+          exampleVi: "Công ty đã thử nghiệm sản phẩm mới trước khi bán tại các cửa hàng."
+        },
+        {
+          lesson: "Lesson 1",
+          word: "bossy",
+          def: "always telling other people what to do",
+          explain: "Tính từ chỉ người hay ra lệnh, thích bảo người khác phải làm gì.",
+          exampleEn: "Nobody likes a bossy teammate who never listens to ideas.",
+          exampleVi: "Không ai thích một người đồng đội hách dịch, hay ra lệnh mà chẳng bao giờ nghe ý kiến."
+        },
+        {
+          lesson: "Lesson 1",
+          word: "urgency",
+          def: "importance; needs to be responded to or fixed right away",
+          explain: "Danh từ chỉ tính khẩn cấp, sự cần thiết phải phản hồi hoặc xử lý ngay lập tức.",
+          exampleEn: "The teacher reminded the class of the urgency of handing in the project on time.",
+          exampleVi: "Giáo viên nhắc cả lớp về tính cấp bách của việc nộp dự án đúng hạn."
+        },
+        {
+          lesson: "Lesson 1",
+          word: "advert",
+          def: "shortened word for advertisement",
+          explain: "Danh từ là dạng viết tắt phổ biến của từ 'advertisement' (mẩu quảng cáo).",
+          exampleEn: "I saw an interesting advert for a science camp on TV.",
+          exampleVi: "Tôi đã thấy một quảng cáo thú vị về trại hè khoa học trên TV."
+        },
+        {
+          lesson: "Lesson 1",
+          word: "wrapper",
+          def: "packaging made of paper, plastic, or foil that covers and protects food",
+          explain: "Danh từ chỉ lớp giấy, nhựa hoặc giấy bạc bọc bên ngoài để bảo vệ thực phẩm.",
+          exampleEn: "Throw the candy wrapper into the recycling bin.",
+          exampleVi: "Hãy vứt vỏ kẹo vào thùng rác tái chế."
+        },
+        {
+          lesson: "Lesson 1",
+          word: "concoction",
+          def: "mixture of various ingredients",
+          explain: "Danh từ chỉ hỗn hợp pha trộn từ nhiều nguyên liệu khác nhau.",
+          exampleEn: "Minh mixed fruit juice and soda to make a sweet concoction.",
+          exampleVi: "Minh trộn nước ép trái cây với nước có ga để tạo ra một thức uống pha chế ngọt ngào."
+        },
+        {
+          lesson: "Lesson 1",
+          word: "sensation",
+          def: "something that causes great excitement/feeling",
+          explain: "Danh từ chỉ điều gây ra sự phấn khích mạnh mẽ hoặc tạo tiếng vang lớn.",
+          exampleEn: "The young singer became an overnight sensation.",
+          exampleVi: "Ca sĩ trẻ đã trở thành hiện tượng chỉ sau một đêm."
+        },
+        {
+          lesson: "Lesson 1",
+          word: "slogan",
+          def: "a short, memorable phrase that is used to advertise a product",
+          explain: "Danh từ chỉ câu khẩu hiệu ngắn gọn, dễ nhớ dùng để quảng bá sản phẩm hoặc chiến dịch.",
+          exampleEn: "Our school's eco-club created a catchy slogan to save electricity.",
+          exampleVi: "Câu lạc bộ môi trường của trường chúng tôi đã tạo ra một khẩu hiệu bắt tai để tiết kiệm điện."
+        },
+        {
+          lesson: "Lesson 2",
+          word: "epic",
+          def: "very impressive or amazing",
+          explain: "Tính từ mang sắc thái thân mật dùng để khen điều gì đó rất ấn tượng hoặc tuyệt vời.",
+          exampleEn: "We had an epic trip to Da Lat during the holiday.",
+          exampleVi: "Chúng tôi đã có một chuyến đi Đà Lạt thật tuyệt vời trong kỳ nghỉ."
+        },
+        {
+          lesson: "Lesson 2",
+          word: "colleague",
+          def: "someone you work with at your job",
+          explain: "Danh từ chỉ đồng nghiệp — người cùng làm việc với bạn trong cùng cơ quan/nghề nghiệp.",
+          exampleEn: "My mother often has lunch with her colleagues at the office.",
+          exampleVi: "Mẹ tôi thường ăn trưa cùng các đồng nghiệp ở văn phòng."
+        },
+        {
+          lesson: "Lesson 2",
+          word: "style",
+          def: "particular way in which something is done or created",
+          explain: "Danh từ chỉ phong cách hoặc cách thức riêng mà một việc/sản phẩm được thực hiện hay tạo ra.",
+          exampleEn: "Each artist has their own painting style.",
+          exampleVi: "Mỗi họa sĩ đều có phong cách vẽ tranh riêng của mình."
+        },
+        {
+          lesson: "Lesson 2",
+          word: "go-kart",
+          def: "very small, motorised vehicle with four wheels, used for racing",
+          explain: "Danh từ chỉ xe đua mini bốn bánh có động cơ, thường dùng trên đường đua nhỏ.",
+          exampleEn: "They drove a go-kart around the outdoor track.",
+          exampleVi: "Họ lái xe go-kart quanh đường đua ngoài trời."
+        },
+        {
+          lesson: "Lesson 2",
+          word: "abbreviation",
+          def: "shortened form of a written word or phrase",
+          explain: "Danh từ chỉ dạng viết tắt của một từ hoặc cụm từ.",
+          exampleEn: "'e.g.' is a common abbreviation for 'for example'.",
+          exampleVi: "'e.g.' là cách viết tắt phổ biến của 'for example'."
+        },
+        {
+          lesson: "Lesson 2",
+          word: "SMS",
+          def: "technology for sending short text messages between mobile phones (short for short message service)",
+          explain: "Danh từ viết tắt của Short Message Service — dịch vụ gửi tin nhắn văn bản ngắn trên điện thoại.",
+          exampleEn: "She sent me an SMS to say she had arrived safely.",
+          exampleVi: "Cô ấy gửi cho tôi một tin nhắn SMS để báo rằng mình đã đến nơi an toàn."
+        },
+        {
+          lesson: "Lesson 2",
+          word: "daredevil",
+          def: "person who likes to do dangerous things",
+          explain: "Danh từ chỉ người thích làm những trò mạo hiểm, nguy hiểm.",
+          exampleEn: "A daredevil performed high jumps on a motorbike.",
+          exampleVi: "Một người thích mạo hiểm đã biểu diễn nhảy cao bằng xe máy."
+        },
+        {
+          lesson: "Lesson 2",
+          word: "enthusiast",
+          def: "person who is very interested in a particular activity or subject",
+          explain: "Danh từ chỉ người rất đam mê hoặc quan tâm sâu sắc đến một hoạt động/lĩnh vực nào đó.",
+          exampleEn: "He is a keen chess enthusiast who plays every afternoon.",
+          exampleVi: "Cậu ấy là người rất đam mê cờ vua và chơi mỗi buổi chiều."
+        },
+        {
+          lesson: "Lesson 2",
+          word: "whirlwind",
+          def: "very energetic or intense person or thing",
+          explain: "Danh từ dùng ẩn dụ chỉ người hoặc sự việc tràn đầy năng lượng, diễn ra nhanh và mạnh mẽ.",
+          exampleEn: "The weekend tournament was a whirlwind of excitement.",
+          exampleVi: "Giải đấu cuối tuần là một chuỗi hoạt động sôi động đầy hào hứng."
+        },
+        {
+          lesson: "Lesson 2",
+          word: "attraction",
+          def: "place people can go to for interest or enjoyment",
+          explain: "Danh từ chỉ điểm tham quan hoặc nơi thu hút mọi người đến vui chơi, giải trí.",
+          exampleEn: "The museum is a popular tourist attraction in the city.",
+          exampleVi: "Bảo tàng là một điểm tham quan nổi tiếng đối với du khách trong thành phố."
+        },
+        {
+          lesson: "Lesson 3",
+          word: "good",
+          def: "anything that can be bought or sold",
+          explain: "Danh từ (thường dùng số nhiều 'goods') chỉ hàng hóa — những thứ có thể mua hoặc bán.",
+          exampleEn: "The shop sells fresh goods at reasonable prices.",
+          exampleVi: "Cửa hàng bán hàng hóa tươi mới với giá cả hợp lý."
+        },
+        {
+          lesson: "Lesson 3",
+          word: "service",
+          def: "something done for others in exchange for money",
+          explain: "Danh từ chỉ dịch vụ — công việc phục vụ người khác để đổi lấy tiền.",
+          exampleEn: "Good customer service makes shoppers want to come back.",
+          exampleVi: "Dịch vụ chăm sóc khách hàng tốt khiến người mua muốn quay lại."
+        },
+        {
+          lesson: "Lesson 3",
+          word: "occupation",
+          def: "job",
+          explain: "Danh từ chỉ nghề nghiệp hoặc công việc chính của một người.",
+          exampleEn: "Please write your parents' occupation on the school form.",
+          exampleVi: "Hãy ghi nghề nghiệp của bố mẹ bạn vào phiếu của trường."
+        },
+        {
+          lesson: "Lesson 3",
+          word: "logo",
+          def: "a symbol used by a company to identify itself",
+          explain: "Danh từ chỉ biểu tượng hoặc hình ảnh nhận diện riêng của một công ty/tổ chức.",
+          exampleEn: "You can recognize that brand right away from its logo.",
+          exampleVi: "Bạn có thể nhận ra thương hiệu đó ngay lập tức nhờ logo của họ."
+        },
+        {
+          lesson: "Lesson 3",
+          word: "budget",
+          def: "plan to compare how much money a person makes to how much they spend",
+          explain: "Danh từ chỉ ngân sách hoặc kế hoạch cân đối thu nhập và chi tiêu.",
+          exampleEn: "We made a small budget for our class charity bake sale.",
+          exampleVi: "Chúng tôi lập một ngân sách nhỏ cho buổi bán bánh từ thiện của lớp."
+        },
+        {
+          lesson: "Lesson 3",
+          word: "manufacturer",
+          def: "business or company that makes a large amount of something to sell",
+          explain: "Danh từ chỉ nhà sản xuất — doanh nghiệp làm ra số lượng lớn sản phẩm để bán.",
+          exampleEn: "The bicycle manufacturer opened a new factory last year.",
+          exampleVi: "Nhà sản xuất xe đạp đã mở một nhà máy mới vào năm ngoái."
+        },
+        {
+          lesson: "Lesson 3",
+          word: "launch",
+          def: "to release a new product onto the market",
+          explain: "Động từ chỉ việc ra mắt hoặc tung một sản phẩm mới ra thị trường.",
+          exampleEn: "They plan to launch the new app next month.",
+          exampleVi: "Họ dự định ra mắt ứng dụng mới vào tháng tới."
+        },
+        {
+          lesson: "Lesson 3",
+          word: "event",
+          def: "a planned public or social occasion",
+          explain: "Danh từ chỉ sự kiện hoặc dịp sinh hoạt cộng đồng được lên kế hoạch trước.",
+          exampleEn: "Sports Day is the biggest school event of the term.",
+          exampleVi: "Ngày hội Thể thao là sự kiện lớn nhất của trường trong học kỳ."
+        },
+        {
+          lesson: "Lesson 3",
+          word: "target",
+          def: "an objective or goal that you work towards",
+          explain: "Danh từ chỉ mục tiêu hoặc chỉ tiêu mà bạn phấn đấu đạt được.",
+          exampleEn: "Our target is to read ten English books this semester.",
+          exampleVi: "Mục tiêu của chúng tôi là đọc mười cuốn sách tiếng Anh trong học kỳ này."
+        },
+        {
+          lesson: "Lesson 3",
+          word: "luxury",
+          def: "describing something that is expensive and of good quality",
+          explain: "Danh từ/tính từ chỉ sự xa xỉ hoặc mặt hàng đắt tiền, chất lượng cao.",
+          exampleEn: "Buying brand-new gadgets every month is a luxury for most students.",
+          exampleVi: "Mua đồ công nghệ đời mới mỗi tháng là điều xa xỉ với đa số học sinh."
+        }
+      ],
+      "Lớp 9": [
+        {
+          lesson: "Lessons 1–3",
+          word: "drone",
+          def: "to make a continuous low humming sound",
+          explain: "Động từ chỉ việc phát ra âm thanh ù ù trầm và kéo dài liên tục.",
+          exampleEn: "We could hear the old fan drone softly in the quiet room.",
+          exampleVi: "Chúng tôi có thể nghe chiếc quạt cũ kêu ù ù khe khẽ trong căn phòng yên tĩnh."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "peer",
+          def: "to look closely because something is difficult to see",
+          explain: "Động từ chỉ hành động nheo mắt hoặc nhìn chăm chú vì vật gì đó khó nhìn rõ.",
+          exampleEn: "She had to peer through the fog to see the sign.",
+          exampleVi: "Cô ấy phải nhìn chăm chú qua lớp sương mù mới thấy tấm biển."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "noble",
+          def: "relating or belonging to the highest social class",
+          explain: "Tính từ chỉ tầng lớp quý tộc, địa vị xã hội cao nhất (hoặc mang phẩm chất cao quý).",
+          exampleEn: "The story tells of a noble family living in an ancient castle.",
+          exampleVi: "Câu chuyện kể về một gia đình quý tộc sống trong tòa lâu đài cổ."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "honour",
+          def: "something that shows that other people have respect for you",
+          explain: "Danh từ chỉ vinh dự hoặc điều thể hiện sự kính trọng của người khác dành cho bạn.",
+          exampleEn: "It was a great honour to represent our school at the contest.",
+          exampleVi: "Thật là một vinh dự lớn khi đại diện cho trường tham gia cuộc thi."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "triumph",
+          def: "a great success or achievement",
+          explain: "Danh từ chỉ thắng lợi vang dội hoặc thành công lớn lao.",
+          exampleEn: "Winning first prize was a huge triumph for the team.",
+          exampleVi: "Giành giải nhất là một thắng lợi lớn của cả đội."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "linger",
+          def: "to stay somewhere longer than you are supposed to",
+          explain: "Động từ chỉ việc chần chừ, lưu lại ở đâu lâu hơn dự định hoặc thời gian cho phép.",
+          exampleEn: "Students lingered by the gate chatting after the bell rang.",
+          exampleVi: "Học sinh nán lại gần cổng trò chuyện sau khi chuông reo."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "smudge",
+          def: "a dirty mark or spot on something",
+          explain: "Danh từ chỉ vết lem bẩn hoặc vệt mờ trên bề mặt.",
+          exampleEn: "There was a dark ink smudge on the corner of his notebook.",
+          exampleVi: "Có một vết mực lem màu sẫm ở góc vở của cậu ấy."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "jolt",
+          def: "a sudden movement caused by shock or surprise",
+          explain: "Danh từ chỉ cú giật mạnh hoặc sự rung lắc đột ngột do bất ngờ/va chạm.",
+          exampleEn: "The sudden jolt of the train woke everyone up.",
+          exampleVi: "Cú giật đột ngột của đoàn tàu làm mọi người tỉnh giấc."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "frantic",
+          def: "feeling or showing a lot of fear and worry",
+          explain: "Tính từ chỉ trạng thái hoảng loạn, cuống cuồng vì sợ hãi hoặc lo lắng tột độ.",
+          exampleEn: "They made a frantic search for the lost keys before leaving.",
+          exampleVi: "Họ tìm kiếm cuống cuồng chiếc chìa khóa bị thất lạc trước khi rời đi."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "courage",
+          def: "the ability to do something that you know is difficult or dangerous",
+          explain: "Danh từ chỉ lòng can đảm — dám làm điều khó khăn hoặc nguy hiểm.",
+          exampleEn: "It takes courage to speak honestly when everyone disagrees.",
+          exampleVi: "Cần có lòng can đảm để nói thẳng thắn khi mọi người đều bất đồng."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "hook",
+          def: "something that attracts people's attention",
+          explain: "Danh từ chỉ yếu tố thu hút sự chú ý (thường dùng cho mở đầu truyện, bài viết, bài hát).",
+          exampleEn: "A strong opening line acts as a hook for the reader.",
+          exampleVi: "Một câu mở đầu ấn tượng đóng vai trò thu hút người đọc."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "undertaker",
+          def: "a person whose job is to arrange and manage funerals",
+          explain: "Danh từ chỉ người làm nghề tổ chức và lo liệu tang lễ.",
+          exampleEn: "The undertaker arranged every detail of the funeral service.",
+          exampleVi: "Người lo tang lễ đã sắp xếp từng chi tiết cho buổi lễ."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "mourn",
+          def: "to feel or show great sadness because someone has died",
+          explain: "Động từ chỉ sự thương tiếc, đau buồn sâu sắc khi có người qua đời.",
+          exampleEn: "The whole village mourned the loss of the beloved teacher.",
+          exampleVi: "Cả ngôi làng thương tiếc sự ra đi của người thầy được yêu mến."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "ivy",
+          def: "a dark green plant that often grows up the outsides of buildings",
+          explain: "Danh từ chỉ cây thường xuân lá xanh sẫm, thường mọc leo lên tường bên ngoài các tòa nhà.",
+          exampleEn: "Thick green ivy covered the old stone wall.",
+          exampleVi: "Dây thường xuân xanh rậm phủ kín bức tường đá cũ."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "derelict",
+          def: "no longer cared for or used by anyone",
+          explain: "Tính từ chỉ nơi hoặc đồ vật bị bỏ hoang, không còn ai chăm sóc hay sử dụng.",
+          exampleEn: "They walked past a derelict factory on the edge of town.",
+          exampleVi: "Họ đi ngang qua một nhà máy bỏ hoang ở rìa thị trấn."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "creepy",
+          def: "strange or scary",
+          explain: "Tính từ chỉ cảm giác rờn rợn, kỳ quái hoặc đáng sợ.",
+          exampleEn: "Strange noises came from the attic, making the house feel creepy.",
+          exampleVi: "Những tiếng động lạ phát ra từ gác mái khiến ngôi nhà trở nên rờn rợn."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "runt",
+          def: "the smallest animal in a group that is born to one mother at the same time",
+          explain: "Danh từ chỉ con vật nhỏ bé nhất trong một lứa sinh cùng lúc của cùng một con mẹ.",
+          exampleEn: "Although he was the runt of the litter, the puppy grew strong.",
+          exampleVi: "Dù là con nhỏ nhất trong bầy, chú cún con vẫn lớn lên khỏe mạnh."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "light-hearted",
+          def: "having or showing a cheerful and happy mood",
+          explain: "Tính từ chỉ tâm trạng vui vẻ, nhẹ nhõm, lạc quan.",
+          exampleEn: "The story ends on a light-hearted and hopeful note.",
+          exampleVi: "Câu chuyện kết thúc bằng một sắc thái vui tươi và đầy hy vọng."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "intrigue",
+          def: "to make someone want to know more about something",
+          explain: "Động từ chỉ việc kích thích tò mò, khiến ai đó muốn tìm hiểu thêm.",
+          exampleEn: "The mysterious map intrigued the young explorers.",
+          exampleVi: "Tấm bản đồ bí ẩn đã khơi gợi sự tò mò của các nhà thám hiểm trẻ."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "atmosphere",
+          def: "the feeling or mood created in a story using setting, description, and language",
+          explain: "Danh từ chỉ bầu không khí hoặc sắc thái cảm xúc được tạo nên trong tác phẩm qua bối cảnh, miêu tả và ngôn từ.",
+          exampleEn: "Dark clouds and dim lighting created a tense atmosphere in the scene.",
+          exampleVi: "Mây đen và ánh sáng mờ tạo nên bầu không khí căng thẳng trong cảnh đó."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "timid",
+          def: "shy and easily frightened",
+          explain: "Tính từ chỉ tính cách nhút nhát, rụt rè và dễ bị giật mình/sợ hãi.",
+          exampleEn: "The timid kitten hid behind the sofa when guests arrived.",
+          exampleVi: "Chú mèo con nhút nhát nép sau ghế sô-pha khi có khách đến."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "sickly",
+          def: "causing feelings of dislike or disgust",
+          explain: "Tính từ (theo định nghĩa bài học) chỉ điều gây cảm giác khó chịu, không thích hoặc ghê sợ.",
+          exampleEn: "A sickly sweet smell lingered in the closed room.",
+          exampleVi: "Một mùi ngọt lịm gây khó chịu vương lại trong căn phòng đóng kín."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "taunt",
+          def: "to say insulting things to a person to make them angry",
+          explain: "Động từ chỉ hành động chọc tức, chế nhạo bằng lời lẽ xúc phạm để làm người khác giận dữ.",
+          exampleEn: "Refuse to let bullies taunt you into losing your temper.",
+          exampleVi: "Đừng để kẻ bắt nạt chọc tức khiến bạn mất bình tĩnh."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "wink",
+          def: "to close one eye and open it again quickly, to show that you are joking",
+          explain: "Động từ chỉ cái nháy một mắt nhanh để ra hiệu đùa giỡn hoặc ngầm hiểu.",
+          exampleEn: "He gave a quick wink to show he was only joking.",
+          exampleVi: "Anh ấy nháy mắt nhanh để ra hiệu rằng mình chỉ đang đùa thôi."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "tomb",
+          def: "a building, above or below the ground, in which a dead body is placed",
+          explain: "Danh từ chỉ lăng mộ — công trình trên hoặc dưới mặt đất nơi đặt thi hài.",
+          exampleEn: "Archaeologists explored the ancient stone tomb carefully.",
+          exampleVi: "Các nhà khảo cổ đã khám phá ngôi mộ đá cổ một cách cẩn trọng."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "sabre",
+          def: "a long, heavy sword with a curved blade",
+          explain: "Danh từ chỉ thanh kiếm dài, nặng có lưỡi cong (thường dùng cho kỵ binh xưa).",
+          exampleEn: "A ceremonial sabre hung above the fireplace in the hall.",
+          exampleVi: "Một thanh kiếm nghi lễ treo phía trên lò sưởi trong đại sảnh."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "dread",
+          def: "a strong feeling that something very bad is going to happen",
+          explain: "Danh từ/động từ chỉ nỗi lo sợ mãnh liệt rằng điều tồi tệ sắp xảy ra.",
+          exampleEn: "She felt a sense of dread as dark storm clouds gathered.",
+          exampleVi: "Cô ấy cảm thấy nỗi lo sợ dâng lên khi mây giông đen kéo đến."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "unyielding",
+          def: "not changing or stopping",
+          explain: "Tính từ chỉ sự kiên định, không lay chuyển hoặc không ngừng lại.",
+          exampleEn: "Her unyielding determination helped her finish the marathon.",
+          exampleVi: "Sự kiên định không lay chuyển của cô ấy đã giúp cô hoàn thành đường chạy marathon."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "lurch",
+          def: "to move or walk in an awkward or unsteady way",
+          explain: "Động từ chỉ dáng đi hoặc chuyển động loạng choạng, thiếu vững vàng.",
+          exampleEn: "The boat lurched sideways when a big wave hit it.",
+          exampleVi: "Con thuyền chao đảo sang một bên khi một con sóng lớn ập tới."
+        },
+        {
+          lesson: "Lessons 1–3",
+          word: "gurgle",
+          def: "to make a sound like liquid bubbling with the back of the throat",
+          explain: "Động từ chỉ âm thanh ục ục như chất lỏng sủi bọt hoặc phát ra từ sâu trong cổ họng.",
+          exampleEn: "Water gurgled down the drain after the rain stopped.",
+          exampleVi: "Nước chảy ục ục xuống cống sau khi cơn mưa tạnh."
+        }
+      ]
+    };
+
+    let selectedGrade = null;
+    let selectedScope = null;
+    let questions = [];
+    let currentIndex = 0;
+    let firstTryCount = 0;
+    let currentAttempts = 0;
+    let questionSolved = false;
+    let currentChoiceMap = {};
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function selectGrade(grade) {
+      selectedGrade = grade;
+      document.getElementById("pickGrade7").classList.toggle("active", grade === "Khối 7");
+      document.getElementById("pickGrade9").classList.toggle("active", grade === "Lớp 9");
+
+      const pool = VOCAB_DATA[grade];
+      const lessons = [...new Set(pool.map(item => item.lesson))];
+      const container = document.getElementById("lessonButtons");
+      container.innerHTML = "";
+
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "lesson-pick-btn";
+      allBtn.innerHTML = `<span>Tất cả các bài</span><span class="pill-count">${pool.length} từ</span>`;
+      allBtn.onclick = () => startQuiz(grade, "Tất cả các bài", pool);
+      container.appendChild(allBtn);
+
+      lessons.forEach(lessonName => {
+        const items = pool.filter(x => x.lesson === lessonName);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lesson-pick-btn";
+        btn.innerHTML = `<span>${lessonName}</span><span class="pill-count">${items.length} từ</span>`;
+        btn.onclick = () => startQuiz(grade, lessonName, items);
+        container.appendChild(btn);
+      });
+
+      document.getElementById("lessonSection").classList.remove("hidden");
+    }
+
+    function buildQuestions(items, fullGradePool) {
+      const distractorsPool = fullGradePool.length >= 2 ? fullGradePool : items;
+      return shuffle(items).map(target => {
+        const candidates = distractorsPool.filter(w => w.word !== target.word);
+        const distractor = candidates[Math.floor(Math.random() * candidates.length)].word;
+        const pair = shuffle([target.word, distractor]);
+        return {
+          lesson: target.lesson,
+          def: target.def,
+          answer: target.word,
+          explain: target.explain,
+          exampleEn: target.exampleEn,
+          exampleVi: target.exampleVi,
+          options: { A: pair[0], B: pair[1] }
+        };
+      });
+    }
+
+    function startQuiz(grade, scope, sourceItems) {
+      selectedGrade = grade;
+      selectedScope = scope;
+      questions = buildQuestions(sourceItems, VOCAB_DATA[grade]);
+      currentIndex = 0;
+      firstTryCount = 0;
+
+      document.getElementById("menuScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("quizScreen").classList.remove("hidden");
+
+      document.getElementById("displayGrade").textContent = grade;
+      document.getElementById("displayScope").textContent = scope;
+      document.getElementById("firstTryScore").textContent = "0";
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      currentAttempts = 0;
+      questionSolved = false;
+      currentChoiceMap = q.options;
+
+      document.getElementById("questionCounter").textContent = `Câu ${currentIndex + 1} / ${questions.length}`;
+      const pct = (currentIndex / questions.length) * 100;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+
+      document.getElementById("cardLesson").textContent = q.lesson;
+      document.getElementById("cardDefinition").textContent = q.def;
+
+      document.getElementById("textA").textContent = q.options.A;
+      document.getElementById("textB").textContent = q.options.B;
+
+      const btnA = document.getElementById("optA");
+      const btnB = document.getElementById("optB");
+      btnA.className = "option-btn";
+      btnB.className = "option-btn";
+      btnA.disabled = false;
+      btnB.disabled = false;
+
+      document.getElementById("retryBanner").classList.add("hidden");
+      document.getElementById("explanationBox").classList.add("hidden");
+      document.getElementById("nextBtn").classList.add("hidden");
+    }
+
+    function chooseOption(letter) {
+      if (questionSolved) return;
+
+      const q = questions[currentIndex];
+      const btn = document.getElementById(`opt${letter}`);
+      if (btn.disabled) return;
+
+      const chosenWord = currentChoiceMap[letter];
+      currentAttempts += 1;
+
+      if (chosenWord === q.answer) {
+        questionSolved = true;
+        if (currentAttempts === 1) {
+          firstTryCount += 1;
+          document.getElementById("firstTryScore").textContent = String(firstTryCount);
+        }
+
+        btn.classList.add("correct");
+        document.getElementById("optA").disabled = true;
+        document.getElementById("optB").disabled = true;
+
+        document.getElementById("retryBanner").classList.add("hidden");
+        document.getElementById("expStatus").textContent = currentAttempts === 1
+          ? "Chính xác ngay lần đầu!"
+          : "Chính xác!";
+        document.getElementById("expWord").textContent = q.answer;
+        document.getElementById("expExplanation").textContent = `${q.explain} (Định nghĩa: "${q.def}").`;
+        document.getElementById("expExampleEn").textContent = `"${q.exampleEn}"`;
+        document.getElementById("expExampleVi").textContent = q.exampleVi;
+
+        document.getElementById("explanationBox").classList.remove("hidden");
+        document.getElementById("nextBtn").classList.remove("hidden");
+      } else {
+        btn.classList.add("wrong");
+        btn.disabled = true;
+        const otherLetter = letter === "A" ? "B" : "A";
+        const retryEl = document.getElementById("retryBanner");
+        retryEl.textContent = `Lựa chọn ${letter} ("${chosenWord}") chưa đúng. Hãy chọn lại đáp án ${otherLetter} nhé!`;
+        retryEl.classList.remove("hidden");
+      }
+    }
+
+    function nextQuestion() {
+      if (!questionSolved) return;
+      currentIndex += 1;
+      if (currentIndex < questions.length) {
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById("progressBar").style.width = "100%";
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+      document.getElementById("resultSubtitle").textContent = `${selectedGrade} — ${selectedScope}`;
+      document.getElementById("finalFirstTry").textContent = String(firstTryCount);
+      document.getElementById("finalTotal").textContent = String(questions.length);
+    }
+
+    function restartCurrentQuiz() {
+      const pool = VOCAB_DATA[selectedGrade];
+      const items = selectedScope === "Tất cả các bài"
+        ? pool
+        : pool.filter(x => x.lesson === selectedScope);
+      startQuiz(selectedGrade, selectedScope, items);
+    }
+
+    function exitToMenu() {
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("menuScreen").classList.remove("hidden");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (document.getElementById("quizScreen").classList.contains("hidden")) return;
+      const key = e.key.toLowerCase();
+      if (key === "a") chooseOption("A");
+      else if (key === "b") chooseOption("B");
+      else if (key === "enter" && questionSolved) nextQuestion();
+    });
+  </script>
+</body>
+</html>
